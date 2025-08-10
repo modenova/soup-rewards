@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#D9922B">
+  <title>Stock Soup Rewards</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    :root { --bg:#FAF6F0; --card:#fff; --border:#e6e0d6; --muted:#6b6a65; --brand:#D9922B; --accent:#4B7F52;}
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system, Segoe UI, Roboto, Arial;background:var(--bg);color:#2d2a26;}
+    .wrap{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:2fr 1fr}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+    .head{padding:14px 16px;border-bottom:1px solid #efe7db;display:flex;align-items:center;justify-content:space-between}
+    .title{margin:0;font-size:18px;color:var(--brand)}
+    .body{padding:16px}
+    .btn{padding:10px 14px;border-radius:12px;border:1px solid #d9c9b6;background:#fff;cursor:pointer}
+    .btn[disabled]{opacity:.6;cursor:not-allowed}
+    .btn.p{border-color:var(--brand);background:var(--brand);color:#fff}
+    .grid{display:grid;gap:16px;grid-template-columns:1fr 1.6fr}
+    .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+    .cal-day{height:40px;border-radius:10px;border:1px solid #e5dccf;background:#fff;position:relative;cursor:pointer}
+    .cal-day.dim{opacity:.45}
+    .cal-day .n{position:absolute;top:4px;left:6px;font-size:10px;color:var(--muted)}
+    .cal-day .b{position:absolute;bottom:4px;right:6px;font-size:12px}
+    .stat{padding:12px;border:1px solid #efe7db;border-radius:12px;background:#fff8ef}
+    .small{font-size:12px;color:var(--muted)}
+    .badge{display:inline-block;padding:4px 10px;border-radius:9999px;border:1px solid #e5e0d9;margin-right:6px;background:#fff}
+    .reward{border:1px solid #efe7db;border-radius:12px;padding:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .reward-name{font-weight:600;color:#2b2a27}
+    input, .num{padding:10px 12px;border-radius:10px;border:1px solid #d9c9b6}
+    @media (max-width: 880px){ .wrap{grid-template-columns:1fr} .grid{grid-template-columns:1fr} }
+    .brandbar{height:6px;background:linear-gradient(90deg, var(--brand), var(--accent));border-top-left-radius:16px;border-top-right-radius:16px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="brandbar"></div>
+      <div class="head">
+        <h2 class="title">Stock Soup Dinner Tracker</h2>
+        <div style="display:flex;gap:8px">
+          <button id="logBtn" class="btn p">I ate stock soup tonight</button>
+          <button id="undoBtn" class="btn" style="display:none">Undo</button>
+        </div>
+      </div>
+      <div class="body">
+        <div class="grid">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+              <div id="monthLabel" style="font-weight:700;color:var(--accent)">Month</div>
+              <div style="display:flex;gap:8px">
+                <button id="prevBtn" class="btn">‹</button>
+                <button id="nextBtn" class="btn">›</button>
+              </div>
+            </div>
+            <div class="cal-grid small" id="dow"></div>
+            <div class="cal-grid" id="calendar"></div>
+            <div style="margin-top:8px;display:flex;align-items:center;gap:8px">
+              <input id="dateInput" type="date" style="width:170px"/>
+              <button id="toggleDateBtn" class="btn">Toggle date</button>
+            </div>
+          </div>
+          <div>
+            <div class="card" style="border:1px dashed #e5e0d9">
+              <div class="body">
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+                  <div class="stat"><div class="small">Total soups</div><div id="statMeals" style="font-size:22px;font-weight:700">0</div></div>
+                  <div class="stat"><div class="small">Current streak</div><div id="statStreak" style="font-size:22px;font-weight:700">0</div></div>
+                  <div class="stat"><div class="small">Points</div><div id="statPoints" style="font-size:22px;font-weight:700">0</div></div>
+                </div>
+                <div id="badges" style="margin-top:10px"></div>
+              </div>
+            </div>
+            <div class="card" style="margin-top:12px">
+              <div class="head"><h3 class="title" style="font-size:16px">Rewards</h3></div>
+              <div class="body">
+                <div class="inputs" style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+                  <input id="rName" placeholder="Reward name" style="flex:1"/>
+                  <input id="rCost" class="num" type="number" min="1" step="1" value="100" style="width:120px"/>
+                  <button id="addReward" class="btn">Add</button>
+                </div>
+                <div id="rewards" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>
+              </div>
+            </div>
+            <div class="card" style="margin-top:12px">
+              <div class="head"><h3 class="title" style="font-size:16px">Data</h3></div>
+              <div class="body">
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button id="exportBtn" class="btn">Export JSON</button>
+                  <label class="btn" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer">
+                    <input id="importFile" type="file" accept="application/json" style="display:none"/>
+                    Import JSON
+                  </label>
+                </div>
+                <div class="small" style="margin-top:8px">All data is stored locally in your browser and can work offline after first load.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="brandbar"></div>
+      <div class="head"><h3 class="title">How it works</h3></div>
+      <div class="body">
+        <p>Tap the button after dinner to log a stock soup day. Tap any date to add or remove missed days. Points accrue automatically with a small bonus for consecutive days.</p>
+        <p>Add rewards and redeem them when you have enough points. Use “Add to Home screen” in Chrome to install.</p>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js');
+      });
+    }
+  </script>
+</body>
+</html>
